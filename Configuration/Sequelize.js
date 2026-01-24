@@ -5,12 +5,13 @@ const sequelize = new Sequelize(process.env.DB_NAME, process.env.DB_USER, proces
     dialect: 'mssql',
     dialectOptions: {
         options: {
-            encrypt: true,
+            encrypt: false,
             trustServerCertificate: true
         }
     },
-    logging: (data) => { console.log(data); }
+    logging: (data) => { console.log('Sequelize Log:', data); }
 })
+
 /** @type {Sequelize} */
 export default sequelize;
 

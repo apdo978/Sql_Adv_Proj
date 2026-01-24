@@ -4,11 +4,11 @@ const getCourses = async (req, res) => {
     try {
         
         const page = parseInt(req.query.page) || 1;
-        const size = parseInt(req.query.size) || 10;
+        const size = parseInt(req.query.size) || 50;
         
         const courses = await sequelize.query('EXEC select_course @PageNumber = :pNum, @PageSize = :pSize', {
             replacements: { pNum: page, pSize: size },
-            type: sequelize.QueryTypes.SELECT
+            type: sequelize.QueryTypes.RAW
         });
         
        return res.status(200).json({success:true,data:courses})
@@ -24,7 +24,15 @@ const getCourse = async (req, res) => {
             replacements: { courseid: id },
             type: sequelize.QueryTypes.SELECT
         })
-        return res.status(200).json({ success: true, data: course })
+        const instructor = await sequelize.query(`EXEC select_instructor @instructorid =:instructorid`, {
+            replacements: { instructorid: course[0].instructorid },
+            type: sequelize.QueryTypes.SELECT
+        })
+        const topic = await sequelize.query(`EXEC select_topic @topicid =:topicid`, {
+            replacements: { topicid: course[0].topicid },
+            type: sequelize.QueryTypes.SELECT
+        })
+        return res.status(200).json({ success: true, data: {course:course[0], instructor:instructor,topic:topic[0]} })
     } catch (error) {
         return res.status(400).json({ success: false, data: error.message })
     }

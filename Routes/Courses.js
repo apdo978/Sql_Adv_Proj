@@ -1,13 +1,14 @@
 import { Router } from 'express'
 import * as coursesController from '../controllers/Courses.js'
 import sequelize from '../Configuration/Sequelize.js'
+import { addCoursesValidators, getCoursesValidators } from '../validators/coursesValidators.js'
 
 const coursesRouter = Router()
 
 
 coursesRouter.route('/')
-.get(coursesController.getCourses)
-.post(coursesController.addCourse)
+.get(getCoursesValidators, coursesController.getCourses)
+.post(addCoursesValidators, coursesController.addCourse)
 .patch(coursesController.editCourse)
 .delete(coursesController.deleteCourse)
 

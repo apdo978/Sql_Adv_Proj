@@ -9,6 +9,10 @@ import studentrouter from './Routes/StudentRoute.js'
 // import examsRouter from './Routes/ExamsRoute.js';
 import coursesRouter from './Routes/Courses.js';
 import authRouter from './Auth/auth.js';
+import instructorrouter from './Routes/instructor.js';
+import cors from 'cors';
+import ExamsRoute from './Routes/ExamsRoute.js';
+
 
 const app = express()
 const port = process.env.PORT || 3000
@@ -17,6 +21,15 @@ const Api_Version = process.env.API_VERSION || 'api/v1';
 
 app.use(express.json())//to extract the body payload from the request
 app.use(morgan('dev'))
+
+app.use(cors(
+{
+    origin:'*',
+    methods:['GET','POST','PATCH','DELETE'],
+    allowedHeaders:['Content-Type','Authorization']
+}
+
+));
 
 // app.METHOD(PATH, HANDLER)
 // express.static(root, [options])
@@ -33,6 +46,8 @@ app.use(`/${Api_Version}/student`,studentrouter)
 // app.use('/Exam',examsRouter)
 app.use(`/${Api_Version}/course`,coursesRouter)
 app.use(`/${Api_Version}/auth`,authRouter)
+app.use(`/${Api_Version}/instructor`,instructorrouter)
+app.use(`/${Api_Version}/exams`,ExamsRoute)
 
 
 

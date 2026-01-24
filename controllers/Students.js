@@ -1,5 +1,6 @@
 import {  validationResult } from "express-validator";
 import sequelize from "../Configuration/Sequelize.js";
+import student from "../models/student.js";
 
 
 const registerStudent = async (req, res) => {
@@ -34,9 +35,16 @@ const loginStudent = async (req, res) => {
                 password: req.body.password
             }
         });
-        return res.status(200).json({ success: true, data: result[0] });
+        console.log(result);
+        if (result[0].Success === 0) {
+            return res.status(400).json({ success: false, data: "Invalid email or password" });
+            
+        }
+        return res.status(200).json({ success: true, data: {student: result[0],courses: result.slice(1)} });
     } catch (error) {
         return res.status(500).json({ success: false, data: "error occurred or user not found", error: error.message });
     }
 }
+
+
 export { registerStudent, loginStudent };

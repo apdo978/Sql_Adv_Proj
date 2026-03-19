@@ -91,7 +91,6 @@ const submitExamAnswers = async (req, res) => {
             type: sequelize.QueryTypes.RAW
         }
         );
-        console.log(coreection);
         
         return res.status(200).json({ 
             success: true, 
@@ -261,4 +260,19 @@ const checkExamStatus = async (req, res) => {
 };
 
 
-export { generateExam, submitExamAnswers, showExamDetails, getStudentExams, checkExamStatus };
+const test = async (req, res) => {
+    try {
+        console.log(req.query.choiceid);
+        
+        const data = await sequelize.query(`Exec select_choice @choiceid = :choiceid`, {
+            replacements: { choiceid: req.query.choiceid },
+            type: sequelize.QueryTypes.RAW
+        });
+        res.status(200).json({ success: true, data: data[0] });
+    } catch (error) {
+        res.status(500).json({ success: false, error: error.message });
+    }
+};
+
+
+export { generateExam, submitExamAnswers, showExamDetails, getStudentExams, checkExamStatus, test };

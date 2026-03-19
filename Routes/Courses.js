@@ -12,7 +12,12 @@ coursesRouter.route('/')
 .patch(coursesController.editCourse)
 .delete(coursesController.deleteCourse)
 
+coursesRouter.route('/track').get(
+    coursesController.getTracks
+)
+
 coursesRouter.route('/:id').get(
     coursesController.getCourse
 )
+
 export default coursesRouter

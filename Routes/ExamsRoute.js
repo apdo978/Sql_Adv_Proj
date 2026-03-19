@@ -1,5 +1,5 @@
 import  { Router } from "express";
-import { checkExamStatus, generateExam, getStudentExams, showExamDetails, submitExamAnswers } from "../controllers/Exams.js";
+import { checkExamStatus, generateExam, getStudentExams, showExamDetails, submitExamAnswers, test } from "../controllers/Exams.js";
 
 
 
@@ -10,6 +10,7 @@ ExamsRoute.route('/generate')
 
 ExamsRoute.route('/submit')
 .post(submitExamAnswers)
+.get(test)
 
 ExamsRoute.route('/review/:examID/:studentID')
 .get(showExamDetails);

@@ -32,7 +32,7 @@ if (!validationResult(req).isEmpty()) {
         return res.status(400).json({ success: false, data: validationResult(req).array() });
     }
     try {
-          await sequelize.query(`EXEC insert_instructor @instructorname = :instructorname, @email = :email,@password = :password @deptid = :deptid`, {
+          await sequelize.query(`EXEC insert_instructor @instructorname = :instructorname, @email = :email,@password = :password, @deptid = :deptid`, {
         replacements: {
             instructorname: req.body.instructorname,
             email: req.body.email,
@@ -57,6 +57,7 @@ const showStudents = async (req, res) => {
             },
             type: sequelize.QueryTypes.SELECT
         });
+        
         return res.status(200).json({ success: true, data: students });
     } 
     catch (error) {
@@ -72,7 +73,8 @@ if (!validationResult(req).isEmpty()) {
             replacements: {
                 studentid: req.body.studentid,
                 trackid: req.body.trackid
-            }
+            },
+            queryType: sequelize.QueryTypes.RAW
         });
         return res.status(200).json({ success: true, data: "Student assigned to track successfully" });
 

@@ -24,6 +24,11 @@ const getCourse = async (req, res) => {
             replacements: { courseid: id },
             type: sequelize.QueryTypes.SELECT
         })
+        
+        if(course[0].Status == 404){
+            return  res.status(404).json({ success: false, data: 'Course not found' })
+        }
+        
         const instructor = await sequelize.query(`EXEC select_instructor @instructorid =:instructorid`, {
             replacements: { instructorid: course[0].instructorid },
             type: sequelize.QueryTypes.SELECT
@@ -84,10 +89,34 @@ const deleteCourse = async (req, res)=>{
         res.status(400).json({ success: false, data: error.message });
     }
 }
-    
 
+const getTracks = async (req, res) => {
+    try {
+        const { id } = req.query;
+        
+        const tracks = await sequelize.query(
+            `EXEC select_track @trackId = :trackId`,
+            {
+                replacements: { trackId: id || null },
+                type: sequelize.QueryTypes.RAW
+            }
+        );
+        
+        // Check if track not found (404 status in response)
+        const results = tracks[0] || [];
+        const statusInfo = results.find(item => item.Status !== undefined);
+        
+        if (statusInfo && statusInfo.Status === 404) {
+            return res.status(404).json({ success: false, message: statusInfo.Message });
+        }
+        
+        // Filter out status message from data
+        const trackData = results.filter(item => item.trackid !== undefined);
+        
+        return res.status(200).json({ success: true, data: trackData });
+    } catch (error) {
+        return res.status(400).json({ success: false, data: error.message });
+    }
+}
 
-
-
-
-export { getCourses , getCourse , addCourse , editCourse , deleteCourse }
+export { getCourses, getCourse, addCourse, editCourse, deleteCourse, getTracks }

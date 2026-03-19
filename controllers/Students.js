@@ -8,7 +8,7 @@ const registerStudent = async (req, res) => {
         return res.status(400).json({ success: false, data: validationResult(req).array() });
     }
     try {
-          await sequelize.query(`EXEC insert_student @studentname = :studentname, @email = :email,@trackid = :trackid ,@password = :password`, {
+         const result =  await sequelize.query(`EXEC insert_student @studentname = :studentname, @email = :email,@trackid = :trackid ,@password = :password`, {
         replacements: {
             studentname: req.body.studentname,
             email: req.body.email,
@@ -16,6 +16,8 @@ const registerStudent = async (req, res) => {
             password: req.body.password
         }
     });
+    console.log(result);
+    
     return res.status(201).json({ success: true, data: "Student registered successfully" });
         
     } catch (error) {

@@ -12,6 +12,8 @@ import authRouter from './Auth/auth.js';
 import instructorrouter from './Routes/instructor.js';
 import cors from 'cors';
 import ExamsRoute from './Routes/ExamsRoute.js';
+import path from 'path';
+import { getStyledDocumentation } from './Documentation/docServer.js';
 
 
 const app = express()
@@ -41,7 +43,6 @@ app.use(cors(
 //   console.log('Time:', Date.now())
 //   next()
 // }) app.use(mylogger)
-
 app.use(`/${Api_Version}/student`,studentrouter)
 // app.use('/Exam',examsRouter)
 app.use(`/${Api_Version}/course`,coursesRouter)
@@ -49,11 +50,17 @@ app.use(`/${Api_Version}/auth`,authRouter)
 app.use(`/${Api_Version}/instructor`,instructorrouter)
 app.use(`/${Api_Version}/exams`,ExamsRoute)
 
+// Serve styled API documentation
+app.get(`/${Api_Version}/docs`, (req, res) => {
+    const docPath = path.join(process.cwd(), "Documentation", "API_DOCUMENTATION.md");
+    const styledHtml = getStyledDocumentation(docPath);
+    res.setHeader('Content-Type', 'text/html');
+    res.send(styledHtml);
+});
 
 
 app.post('/', [
-    body('name').notEmpty().isLength({ min: 3 }) 
-    
+    body('name').notEmpty().isLength({ min: 3 })    
 ], (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -65,5 +72,5 @@ app.post('/', [
 
 
 app.listen(port, () => {
-  console.log(`Example app listening on port http://localhost:${port}`)
+  console.log(`app listening on port http://localhost:${port}`)
 })

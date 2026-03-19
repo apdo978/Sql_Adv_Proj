@@ -58,17 +58,28 @@ app.get(`/${Api_Version}/docs`, (req, res) => {
     res.send(styledHtml);
 });
 
+// Serve Frontend in Production
+if (process.env.NODE_ENV === 'production') {
+    const frontendDistPath = path.join(process.cwd(), '/Front_sql_projrct_prod/dist');
+    app.use(express.static(frontendDistPath));
 
-app.post('/', [
-    body('name').notEmpty().isLength({ min: 3 })    
-], (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
-  res.status(200).json('Hello World!')
-})
+    app.get('*', (req, res) => {
+        if (!req.path.startsWith(`/${Api_Version}`)) {
+            res.sendFile(path.join(frontendDistPath, 'index.html'));
+        }
+    });
+} else {
+    app.post('/', [
+        body('name').notEmpty().isLength({ min: 3 })    
+    ], (req, res) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+          return res.status(400).json({ errors: errors.array() });
+        }
+    
+      res.status(200).json('Hello World!')
+    })
+}
 
 
 app.listen(port, () => {

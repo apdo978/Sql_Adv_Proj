@@ -60,10 +60,10 @@ app.get(`/${Api_Version}/docs`, (req, res) => {
 
 // Serve Frontend in Production
 if (process.env.NODE_ENV === 'production') {
-    const frontendDistPath = path.join(process.cwd(), '/Front_sql_projrct_prod/dist');
+    const frontendDistPath = path.join(process.cwd(), 'Front_sql_projrct_prod');
     app.use(express.static(frontendDistPath));
 
-    app.get('*', (req, res) => {
+    app.get(/.*/, (req, res) => {
         if (!req.path.startsWith(`/${Api_Version}`)) {
             res.sendFile(path.join(frontendDistPath, 'index.html'));
         }

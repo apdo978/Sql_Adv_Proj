@@ -18,6 +18,7 @@ const Input = forwardRef(
     },
     ref
   ) => {
+    
     const [showPassword, setShowPassword] = useState(false);
     const isPassword = type === 'password';
     const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
@@ -49,6 +50,7 @@ const Input = forwardRef(
           )}
           <input
             ref={ref}
+            required={required}
             type={inputType}
             placeholder={placeholder}
             disabled={disabled}

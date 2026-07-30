@@ -9,10 +9,29 @@ export const API_ENDPOINTS = {
   // Courses
   COURSES: '/course',
   COURSE_BY_ID: (id) => `/course/${id}`,
+  TRACKS: '/course/track',
+  TRACK_BY_ID: (id) => `/course/track?id=${id}`,
   
-  // Instructor
+  // Students & Metrics
   STUDENTS: '/instructor/students',
   STUDENT_BY_ID: (id) => `/instructor/students/${id}`,
+  STUDENT_METRICS: (id) => `/student/metrics/${id}`,
+  STUDENT_EXPORT: (id) => `/student/export/${id}`,
+  
+  // Instructor Metrics
+  INSTRUCTOR_METRICS: (id) => `/instructor/metrics/${id}`,
+  INSTRUCTOR_EXPORT: (id) => `/instructor/export/${id}`,
+  INSTRUCTOR_EXAMS: '/instructor/exams',
+  
+  // Departments & Topics
+  DEPARTMENTS: '/department',
+  DEPARTMENT_BY_ID: (id) => `/department/${id}`,
+  TOPICS: '/topic',
+  TOPIC_BY_ID: (id) => `/topic/${id}`,
+  
+  // Questions
+  QUESTIONS: '/question',
+  QUESTION_CHOICES: (id) => `/question/${id}/choices`,
   
   // Exams - New API endpoints
   GENERATE_EXAM: '/exams/generate',

@@ -1,7 +1,7 @@
 import api from '../api/axios';
 import { API_ENDPOINTS, PAGINATION } from '../utils/constants';
 
-export const courseService = {
+ const courseService = {
   // Get all courses with pagination
   getCourses: async (page = PAGINATION.DEFAULT_PAGE, size = PAGINATION.DEFAULT_SIZE) => {
     const response = await api.get(API_ENDPOINTS.COURSES, {
@@ -42,6 +42,18 @@ export const courseService = {
     const response = await api.delete(API_ENDPOINTS.COURSES, {
       data: { courseid: courseId },
     });
+    return response.data;
+  },
+
+  // Get all tracks
+  getTracks: async () => {
+    const response = await api.get(API_ENDPOINTS.TRACKS);
+    return response.data;
+  },
+
+  // Get single track by ID
+  getTrack: async (id) => {
+    const response = await api.get(API_ENDPOINTS.TRACK_BY_ID(id));
     return response.data;
   },
 };

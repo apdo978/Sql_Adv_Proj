@@ -3,38 +3,66 @@ import { Link } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Badge, Button, Loader } from '../../components/common';
 import examService from '../../services/examService';
+import studentService from '../../services/studentService';
 import { formatDate, getGradeColor, isPassed } from '../../utils/helpers';
+import ProgressChart from '../../components/student/ProgressChart';
+import TopicStrengthsChart from '../../components/student/TopicStrengthsChart';
 
 const StudentDashboard = () => {
   const { user } = useAuth();
   const [exams, setExams] = useState([]);
+  const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
-    fetchExams();
+    fetchDashboardData();
   }, [user]);
 
-  const fetchExams = async () => {
+  const fetchDashboardData = async () => {
     if (!user?.id) {
       setLoading(false);
       return;
     }
     try {
-      const response = await examService.getStudentExams(user.id);
-      if (response.success) {
-        setExams(response.data || []);
-      }
+      const [examsRes, metricsRes] = await Promise.all([
+        examService.getStudentExams(user.id),
+        studentService.getStudentMetrics(user.id)
+      ]);
+      
+      if (examsRes.success) setExams(examsRes.data || []);
+      if (metricsRes.success) setMetrics(metricsRes.data);
     } catch (error) {
-      console.error('Failed to fetch exams:', error);
+      console.error('Failed to fetch dashboard data:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+      const blob = await studentService.exportStudentReport(user.id);
+      const url = window.URL.createObjectURL(new Blob([blob]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Student_${user.id}_Report.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode.removeChild(link);
+    } catch (error) {
+      console.error('Failed to export report:', error);
+      alert('Failed to export report. Please try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   // Calculate real stats from exams
   const completedExams = exams.filter(e => e.grade !== null);
+  
   const averageScore = completedExams.length > 0
-    ? Math.round(completedExams.reduce((sum, e) => sum + e.grade, 0) / completedExams.length)
+    ? Math.round(completedExams.reduce((sum, e) => sum + parseFloat(e.grade), 0) / completedExams.length)
     : 0;
   const pendingExams = exams.filter(e => e.grade === null);
 
@@ -85,13 +113,33 @@ const StudentDashboard = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Welcome Section */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Welcome back, {user?.name || 'Student'}! 👋
-        </h1>
-        <p className="text-gray-500 mt-1">
-          Here's an overview of your learning progress
-        </p>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Welcome back, {user?.name || 'Student'}! 👋
+          </h1>
+          <p className="text-gray-500 mt-1">
+            Here's an overview of your learning progress
+          </p>
+        </div>
+        <Button 
+          onClick={handleExport} 
+          disabled={exporting || !metrics}
+          variant="outline"
+        >
+          {exporting ? (
+            <span className="flex items-center">
+              <Loader size="sm" className="mr-2" /> Exporting...
+            </span>
+          ) : (
+            <span className="flex items-center">
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export Report (Excel)
+            </span>
+          )}
+        </Button>
       </div>
 
       {/* Stats Grid */}
@@ -108,6 +156,18 @@ const StudentDashboard = () => {
           </Card>
         ))}
       </div>
+
+      {/* Analytics Charts */}
+      {metrics && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <Card title="Grade Progress" padding="md">
+            <ProgressChart data={metrics.progress} />
+          </Card>
+          <Card title="Topic Strengths" padding="md">
+            <TopicStrengthsChart data={metrics.topicStrength} />
+          </Card>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Enrolled Courses */}

@@ -19,8 +19,7 @@ const CoursesPage = () => {
   const fetchCourses = async () => {
     try {
       const response = await courseService.getCourses();
-        setCourses(response.data[0] || []);
-        console.log(response.data);
+        setCourses(response.data || []);
         
 
     } catch (error) {

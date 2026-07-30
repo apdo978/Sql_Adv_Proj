@@ -186,7 +186,7 @@ const CourseDetailPage = () => {
             <hr className="my-4" />
 
             {isEnrolled ? (
-                   <Link to={`/student/exams/take/${course.courseid}`} >
+                   <Link to={`/student/exams/take/${courseId}`} >
 
                 <Button fullWidth>
                   <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

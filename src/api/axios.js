@@ -2,8 +2,9 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 
 // Create axios instance with default config
+const baseURL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'http://sql-project.runasp.net/api/v1' : 'http://localhost:3000/api/v1');
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1',
+  baseURL,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

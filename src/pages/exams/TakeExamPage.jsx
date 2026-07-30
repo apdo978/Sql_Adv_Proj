@@ -47,12 +47,17 @@ const TakeExamPage = () => {
 
   // Redirect when exam is submitted or timed out
   useEffect(() => {
-    if (examStatus === 'SUBMITTED' || examStatus === 'TIMEOUT') {
+    if (!localLoading && (examStatus === 'SUBMITTED' || examStatus === 'TIMEOUT')) {
       if (currentExam?.examId) {
-        navigate(`/student/exams/${currentExam.examId}/result`);
+        // Only redirect if we are currently taking THIS exam
+        if (isRetake && currentExam.examId === parseInt(examId)) {
+          navigate(`/student/exams/${currentExam.examId}/result`);
+        } else if (!isRetake && currentExam.courseId === parseInt(courseId)) {
+          navigate(`/student/exams/${currentExam.examId}/result`);
+        }
       }
     }
-  }, [examStatus, currentExam?.examId]);
+  }, [examStatus, currentExam?.examId, localLoading, isRetake, examId, courseId, navigate]);
 
   // Warn before leaving
   useEffect(() => {
@@ -86,6 +91,11 @@ const TakeExamPage = () => {
         setLocalLoading(false);
         return;
       }
+    }
+
+    // Clear any previous exam state before fetching
+    if (currentExam?.examId) {
+      resetExam();
     }
 
     try {
@@ -139,7 +149,7 @@ const TakeExamPage = () => {
 
       if (result.success) {
         const grade = result.result?.grade;
-        toast.success(`Exam submitted! Your grade: ${grade}%`);
+        toast.success(`Exam submitted! Your grade: ${Math.round((grade / questions?.length) * 10)}%`);
         
         // Navigate to results
         navigate(`/student/exams/${currentExam.examId}/result`, {

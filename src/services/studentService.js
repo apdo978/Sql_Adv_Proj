@@ -15,13 +15,27 @@ export const studentService = {
   },
 
   // Assign student to track (instructor only)
-  assignToTrack: async (studentId, trackId) => {
+  assignTrack: async (studentId, trackId) => {
     const response = await api.patch(API_ENDPOINTS.STUDENTS, {
       studentid: studentId,
       trackid: trackId,
     });
     return response.data;
   },
+
+  // Get student dashboard metrics
+  getStudentMetrics: async (studentId) => {
+    const response = await api.get(API_ENDPOINTS.STUDENT_METRICS(studentId));
+    return response.data;
+  },
+
+  // Download export as blob
+  exportStudentReport: async (studentId) => {
+    const response = await api.get(API_ENDPOINTS.STUDENT_EXPORT(studentId), {
+      responseType: 'blob'
+    });
+    return response.data;
+  }
 };
 
 export default studentService;

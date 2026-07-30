@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
 import { USER_ROLES } from '../../utils/constants';
@@ -18,6 +18,28 @@ const RegisterPage = () => {
     deptId: '',
   });
   const [errors, setErrors] = useState({});
+  const [tracks, setTracks] = useState([]);
+  const [departments, setDepartments] = useState([]);
+
+  useEffect(() => {
+    const fetchOptions = async () => {
+      try {
+        const { default: courseService } = await import('../../services/courseService');
+        const { default: departmentService } = await import('../../services/departmentService');
+        
+        const [tracksData, deptsData] = await Promise.all([
+          courseService.getTracks(),
+          departmentService.getDepartments()
+        ]);
+        
+        if (tracksData.success) setTracks(tracksData.data);
+        if (deptsData.success) setDepartments(deptsData.data);
+      } catch (err) {
+        console.error("Failed to load options", err);
+      }
+    };
+    fetchOptions();
+  }, []);
 
   const handleTabChange = (role) => {
     setActiveTab(role);
@@ -232,27 +254,43 @@ const RegisterPage = () => {
 
             {/* Optional Track ID for Students */}
             {activeTab === USER_ROLES.STUDENT && (
-              <Input
-                label="Track ID"
-                type="number"
-                name="trackId"
-                placeholder="Enter track ID (optional)"
-                value={formData.trackId}
-                onChange={handleChange}
-                helperText="Leave empty if you don't have one yet"
-              />
+              <div className="flex flex-col space-y-1">
+                <label className="text-sm font-medium text-gray-700">Track</label>
+                <select
+                  name="trackId"
+                  value={formData.trackId}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
+                >
+                  <option value="">Select a track (optional)</option>
+                  {tracks.map(track => (
+                    <option key={track.trackid} value={track.trackid}>
+                      {track.trackname}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
 
             {/* Optional Department ID for Instructors */}
             {activeTab === USER_ROLES.INSTRUCTOR && (
-              <Input
-                label="Department ID"
-                type="number"
-                name="deptId"
-                placeholder="Enter department ID (optional)"
-                value={formData.deptId}
-                onChange={handleChange}
-              />
+              <div className="flex flex-col space-y-1">
+                <label className="text-sm font-medium text-gray-700">Department</label>
+                <select
+                  name="deptId"
+                  value={formData.deptId}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-shadow"
+                >
+                  <option value="">Select a department</option>
+                  {departments.map(dept => (
+                    <option key={dept.departmentid} value={dept.departmentid}>
+                      {dept.departmentname}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
 
             <div className="pt-2">

@@ -29,9 +29,13 @@ const EmptyState = ({
       <div className="mb-4">{icon || defaultIcon}</div>
       <h3 className="text-lg font-semibold text-gray-900 mb-2">{title}</h3>
       <p className="text-gray-500 max-w-sm mb-6">{description}</p>
-      {(action || onAction) && (
-        <Button onClick={onAction}>{action || actionLabel}</Button>
-      )}
+      {/* If action is a React element (like Button), render it directly */}
+      {/* Otherwise, use onAction callback with default Button */}
+      {action && typeof action === 'object' ? (
+        action
+      ) : onAction ? (
+        <Button onClick={onAction}>{actionLabel}</Button>
+      ) : null}
     </div>
   );
 };

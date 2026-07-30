@@ -33,6 +33,8 @@ import { ExamListPage, TakeExamPage, ExamResultPage } from './pages/exams';
 import Home from './Module/home.jsx';
 import Exam from './Module/Exam.jsx';
 
+import { ProfilePage, SettingsPage } from './pages/shared';
+
 function App() {
   const { isLoading } = useAuth();
 
@@ -89,6 +91,18 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/exam" element={<Exam />} />
 
+        {/* Global Protected Routes that don't depend on role for prefix */}
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<SettingsPage />} />
+        </Route>
+
         {/* Student Protected Routes */}
         <Route
           path="/student"
@@ -100,6 +114,7 @@ function App() {
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<StudentDashboard />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="courses" element={<CoursesPage />} />
           <Route path="courses/:courseId" element={<CourseDetailPage />} />
           <Route path="exams" element={<ExamListPage />} />
@@ -119,6 +134,7 @@ function App() {
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<InstructorDashboard />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="courses" element={<InstructorCoursesPage />} />
           <Route path="students" element={<InstructorStudentsPage />} />
           <Route path="exams" element={<InstructorExamsPage />} />

@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { Card, Badge, Button, Loader, EmptyState, Modal, Input } from '../../components/common';
 import studentService from '../../services/studentService';
+import courseService from '../../services/courseService';
 import toast from 'react-hot-toast';
 
 const InstructorStudentsPage = () => {
   const { user } = useAuth();
   const [students, setStudents] = useState([]);
+  const [uniqueTracks, setUniqueTracks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterTrack, setFilterTrack] = useState('all');
@@ -17,6 +19,7 @@ const InstructorStudentsPage = () => {
 
   useEffect(() => {
     fetchStudents();
+    fetchTracks();
   }, []);
 
   const fetchStudents = async () => {
@@ -32,6 +35,19 @@ const InstructorStudentsPage = () => {
       setLoading(false);
     }
   };
+  const fetchTracks = async () => {
+    try {
+      const response = await  courseService.getTracks();
+      
+      if (response.success) {
+        setUniqueTracks(response.data || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch tracks:', error);
+      toast.error('Failed to load tracks');
+    }
+  };
+
 
   const handleAssignTrack = async () => {
     if (!selectedStudent || !selectedTrack) return;
@@ -73,7 +89,7 @@ const InstructorStudentsPage = () => {
   });
 
   // Get unique tracks for filter
-  const uniqueTracks = [...new Set(students.filter(s => s.trackid).map(s => s.trackid))];
+  // const uniqueTracks = [...new Set(students.filter(s => s.trackid).map(s => s.trackid))];//
 
   if (loading) {
     return (
@@ -115,7 +131,7 @@ const InstructorStudentsPage = () => {
               <option value="all">All Tracks</option>
               <option value="unassigned">Unassigned</option>
               {uniqueTracks.map(track => (
-                <option key={track} value={track}>Track {track}</option>
+                <option key={track.trackid} value={track.trackid}>{track.trackname}</option>
               ))}
             </select>
           </div>
@@ -196,7 +212,7 @@ const InstructorStudentsPage = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       {student.trackid ? (
                         <Badge variant="primary" size="sm">
-                          Track {student.trackid}
+                          Track {student.trackname || student.trackid}
                         </Badge>
                       ) : (
                         <Badge variant="warning" size="sm">
@@ -205,7 +221,7 @@ const InstructorStudentsPage = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {student.deptid ? `Dept ${student.deptid}` : 'N/A'}
+                      {student.departmentname ? `Dept ${student.departmentname}` : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <Button
@@ -253,11 +269,11 @@ const InstructorStudentsPage = () => {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">Select a track...</option>
-                <option value="1">Track 1</option>
-                <option value="2">Track 2</option>
-                <option value="3">Track 3</option>
-                <option value="4">Track 4</option>
-                <option value="5">Track 5</option>
+                {uniqueTracks.map(track => (
+                  <option key={track.trackid} value={track.trackid}>
+                    {track.trackname}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex gap-3 pt-4">

@@ -281,112 +281,106 @@ const ExamResultPage = () => {
                 
                 return (
                   <div 
-                    key={question.questionid}
-                    className={`p-5 rounded-xl border-2 ${
-                      isCorrect ? 'border-green-200 bg-green-50/50' : 'border-red-200 bg-red-50/50'
-                    }`}
+                  key={question.questionid}
+                  className={`p-6 rounded-lg border-l-4 shadow-sm hover:shadow-md transition-shadow ${
+                    isCorrect 
+                    ? 'border-l-green-500 bg-gradient-to-r from-green-50 to-transparent' 
+                    : 'border-l-red-500 bg-gradient-to-r from-red-50 to-transparent'
+                  }`}
                   >
-                    {/* Question Header */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-medium ${
-                          isCorrect ? 'bg-green-500' : 'bg-red-500'
-                        }`}>
-                          {index + 1}
-                        </div>
-                        <Badge variant={isCorrect ? 'success' : 'danger'} size="sm">
-                          {isCorrect ? (
-                            <span className="flex items-center gap-1">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
-                              </svg>
-                              Correct
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1">
-                              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" />
-                              </svg>
-                              Incorrect
-                            </span>
-                          )}
-                        </Badge>
-                      </div>
-                      <Badge variant="default" size="sm">
-                        {question.mark || 0} marks
+                  {/* Question Header */}
+                  <div className="flex items-start justify-between mb-5">
+                    <div className="flex items-center gap-4 flex-1">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg ${
+                      isCorrect ? 'bg-gradient-to-br from-green-500 to-green-600' : 'bg-gradient-to-br from-red-500 to-red-600'
+                    } shadow-md`}>
+                      {index + 1}
+                    </div>
+                    <div>
+                      <Badge variant={isCorrect ? 'success' : 'danger'} size="sm" className="text-xs font-semibold">
+                      {isCorrect ? '✓ Correct' : '✕ Incorrect'}
                       </Badge>
                     </div>
-
-                    {/* Question Text */}
-                    <p className="text-gray-900 font-medium mb-4">
-                      {question.questiontext}
-                    </p>
-
-                    {/* Choices */}
-                    <div className="space-y-2">
-                      {question.choices?.map((choice) => {
-                        const isStudentAnswer = question.selectedLabel?.toLowerCase() === choice.label?.toLowerCase();
-                        const isCorrectAnswer = question.correctLabel?.toLowerCase() === choice.label?.toLowerCase();
-                        
-                        let choiceStyle = 'bg-white border-gray-200';
-                        if (isCorrectAnswer) {
-                          choiceStyle = 'bg-green-100 border-green-400';
-                        } else if (isStudentAnswer && !isCorrect) {
-                          choiceStyle = 'bg-red-100 border-red-400';
-                        }
-                        
-                        return (
-                          <div
-                            key={choice.label}
-                            className={`p-3 rounded-lg border-2 ${choiceStyle} transition-all`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className={`w-7 h-7 rounded-full flex items-center justify-center font-medium text-sm ${
-                                isCorrectAnswer 
-                                  ? 'bg-green-500 text-white' 
-                                  : isStudentAnswer && !isCorrect
-                                  ? 'bg-red-500 text-white'
-                                  : 'bg-gray-100 text-gray-600'
-                              }`}>
-                                {choice.label}
-                              </div>
-                              <span className={`flex-1 ${
-                                isCorrectAnswer ? 'text-green-800 font-medium' : 
-                                isStudentAnswer && !isCorrect ? 'text-red-800' : 'text-gray-700'
-                              }`}>
-                                {choice.text}
-                              </span>
-                              {isCorrectAnswer && (
-                                <svg className="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
-                                </svg>
-                              )}
-                              {isStudentAnswer && !isCorrect && (
-                                <svg className="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" />
-                                </svg>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
                     </div>
+                    <Badge variant="secondary" size="sm" className="font-semibold">
+                    {question.mark || 0} mark{question.mark !== 1 ? 's' : ''}
+                    </Badge>
+                  </div>
 
-                    {/* Answer Summary */}
-                    {!isCorrect && (
-                      <div className="mt-4 p-3 bg-white rounded-lg border border-gray-200">
-                        <div className="flex items-center gap-4 text-sm">
-                          <div className="flex items-center gap-2">
-                            <span className="text-gray-500">Your answer:</span>
-                            <Badge variant="danger" size="sm">{question.selectedLabel || 'No answer'}</Badge>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-gray-500">Correct answer:</span>
-                            <Badge variant="success" size="sm">{question.correctLabel}</Badge>
-                          </div>
+                  {/* Question Text */}
+                  <p className="text-gray-900 font-semibold text-base mb-5 leading-relaxed">
+                    {question.questiontext}
+                  </p>
+
+                  {/* Choices */}
+                  <div className="space-y-2 mb-5">
+                    {question.choices?.map((choice) => {
+                    const isStudentAnswer = question.selectedLabel?.toLowerCase() === choice.label?.toLowerCase();
+                    const isCorrectAnswer = question.correctLabel?.toLowerCase() === choice.label?.toLowerCase();
+                    
+                    return (
+                      <div
+                      key={choice.label}
+                      className={`p-4 rounded-lg border-2 transition-all cursor-default ${
+                        isCorrectAnswer 
+                        ? 'border-green-400 bg-green-50' 
+                        : isStudentAnswer && !isCorrect
+                        ? 'border-red-400 bg-red-50'
+                        : 'border-gray-200 bg-white hover:border-gray-300'
+                      }`}
+                      >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${
+                        isCorrectAnswer 
+                          ? 'bg-green-500 text-white' 
+                          : isStudentAnswer && !isCorrect
+                          ? 'bg-red-500 text-white'
+                          : 'bg-gray-200 text-gray-700'
+                        }`}>
+                        {choice.label}
                         </div>
+                        <span className={`flex-1 font-medium ${
+                        isCorrectAnswer ? 'text-green-900' : 
+                        isStudentAnswer && !isCorrect ? 'text-red-900' : 'text-gray-700'
+                        }`}>
+                        {choice.text}
+                        </span>
+                        {isCorrectAnswer && (
+                        <svg className="w-5 h-5 text-green-600 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
+                        </svg>
+                        )}
+                        {isStudentAnswer && !isCorrect && (
+                        <svg className="w-5 h-5 text-red-600 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z" />
+                        </svg>
+                        )}
                       </div>
-                    )}
+                      </div>
+                    );
+                    })}
+                  </div>
+
+                  {/* Answer Summary */}
+                  <div className={`p-4 rounded-lg border-2 ${
+                    isCorrect 
+                    ? 'border-green-200 bg-green-100/40' 
+                    : 'border-red-200 bg-red-100/40'
+                  }`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm font-medium">
+                    <div className="flex items-center gap-2">
+                      <span className={isCorrect ? 'text-green-800' : 'text-red-800'}>Your answer:</span>
+                      <Badge variant={isCorrect ? 'success' : 'danger'} size="sm">
+                      {question.selectedLabel || 'No answer'}
+                      </Badge>
+                    </div>
+                    <div className="hidden sm:block text-gray-400">•</div>
+                    <div className="flex items-center gap-2">
+                      <span className={isCorrect ? 'text-green-800' : 'text-gray-700'}>Correct answer:</span>
+                      <Badge variant="success" size="sm">{question.correctLabel}</Badge>
+                    </div>
+                    </div>
+                  </div>
                   </div>
                 );
               })}

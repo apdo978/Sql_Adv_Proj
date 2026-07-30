@@ -80,7 +80,12 @@ export function AuthProvider({ children }) {
 
       throw new Error('Login failed');
     } catch (err) {
-      const errorMessage = err.response?.data?.data || err.message || 'Login failed';
+      let errorMessage = err.response?.data?.data || err.response?.data?.error || err.message || 'Login failed';
+      if (Array.isArray(errorMessage)) {
+        errorMessage = errorMessage.map(e => e.msg || e.message).join(', ');
+      } else if (typeof errorMessage === 'object') {
+        errorMessage = errorMessage.msg || errorMessage.message || JSON.stringify(errorMessage);
+      }
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {
@@ -109,7 +114,12 @@ export function AuthProvider({ children }) {
 
       throw new Error('Registration failed');
     } catch (err) {
-      const errorMessage = err.response?.data?.data || err.message || 'Registration failed';
+      let errorMessage = err.response?.data?.data || err.response?.data?.error || err.message || 'Registration failed';
+      if (Array.isArray(errorMessage)) {
+        errorMessage = errorMessage.map(e => e.msg || e.message).join(', ');
+      } else if (typeof errorMessage === 'object') {
+        errorMessage = JSON.stringify(errorMessage);
+      }
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {
